@@ -26,11 +26,25 @@ local BLINK_FRAMES = {
   "frames/blink_00.png",
   "frames/blink_01.png",
 }
+local SLEEP_FRAMES = {
+  "frames/sleep_00.png",
+  "frames/sleep_01.png",
+  "frames/sleep_02.png",
+  "frames/sleep_03.png",
+}
+local DANCE_FRAMES = {
+  "frames/dance_00.png",
+  "frames/dance_01.png",
+  "frames/dance_02.png",
+  "frames/dance_03.png",
+}
 
 local IDLE_FRAME_MS = 828
 local WALK_FRAME_MS = 117
 local LOOK_FRAME_MS = 400
 local BLINK_FRAME_MS = 150
+local SLEEP_FRAME_MS = 1122
+local DANCE_FRAME_MS = 224
 local WALK_MAX_SECONDS = 6
 
 local pos = { x = 0, y = 0 }
@@ -49,6 +63,7 @@ local blinkClock = 0
 local nextBlink = 3
 local dirty = true
 local mood = tonumber(noctalia.state.get("mood")) or 50
+local env = tostring(noctalia.state.get("env") or "normal")
 
 local function rand(a, b)
   return a + math.random() * (b - a)
@@ -61,6 +76,8 @@ local function walkChance()
 end
 
 local function currentFrame()
+  if env == "sleep" then return SLEEP_FRAMES[frameIdx + 1] end
+  if env == "dance" then return DANCE_FRAMES[frameIdx + 1] end
   if blinkIdx >= 0 then return BLINK_FRAMES[blinkIdx + 1] end
   if state == "walk" then return WALK_FRAMES[frameIdx + 1] end
   if state == "look" then return LOOK_FRAMES[frameIdx + 1] end
@@ -108,13 +125,39 @@ local function bounce(axis)
   end
 end
 
+local function applyEnv(nextEnv)
+  if nextEnv == env then return end
+  env = nextEnv
+  blinkIdx = -1
+  frameIdx = 0
+  frameT = 0
+  dirty = true
+  if env == "normal" then
+    setState("idle")
+  elseif env == "agitated" then
+    setState("walk")
+  end
+end
+
 function onFrameTick(deltaMs)
   local ms = tonumber(deltaMs) or 16
   local dt = ms / 1000
   stateT = stateT + dt
   frameT = frameT + ms
 
-  if state == "idle" then
+  if env == "sleep" or env == "dance" then
+    local frames = SLEEP_FRAMES
+    local per = SLEEP_FRAME_MS
+    if env == "dance" then
+      frames = DANCE_FRAMES
+      per = DANCE_FRAME_MS
+    end
+    if frameT >= per then
+      frameT = frameT - per
+      frameIdx = (frameIdx + 1) % #frames
+      dirty = true
+    end
+  elseif state == "idle" then
     if blinkIdx < 0 then
       blinkClock = blinkClock + dt
       if blinkClock >= nextBlink then
@@ -149,7 +192,9 @@ function onFrameTick(deltaMs)
     bounce("x")
     bounce("y")
     walkDist = walkDist + SPEED * dt
-    if walkDist >= walkTarget or stateT >= WALK_MAX_SECONDS then setState("idle") end
+    if walkDist >= walkTarget or stateT >= WALK_MAX_SECONDS then
+      if env == "agitated" then setState("walk") else setState("idle") end
+    end
   end
 
   if blinkIdx >= 0 then
@@ -185,6 +230,14 @@ noctalia.state.watch("mood", function(value)
   mood = tonumber(value) or mood
 end)
 
-setState("idle")
+noctalia.state.watch("env", function(value)
+  applyEnv(tostring(value or "normal"))
+end)
+
+if env == "agitated" then
+  setState("walk")
+else
+  setState("idle")
+end
 layer.setNeedsFrameTick(true)
 render()

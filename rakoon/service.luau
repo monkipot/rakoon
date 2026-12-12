@@ -12,6 +12,10 @@ local statePath = nil
 local mood = MOOD_DEFAULT
 local idleMs = 0
 local saveMs = 0
+local inputIdle = false
+local env = "normal"
+local SLEEP_AFTER_SECONDS = 300
+local CPU_BUSY_PERCENT = 85
 
 local function loadState()
   local dir = noctalia.pluginDataDir()
@@ -49,6 +53,24 @@ function update()
     saveMs = 0
     saveState()
   end
+
+  local nextEnv = "normal"
+  local player = noctalia.mediaPlayer()
+  if player ~= nil and player.status == "Playing" then
+    nextEnv = "dance"
+  else
+    local stats = noctalia.systemStats()
+    if stats ~= nil and stats.cpu ~= nil and stats.cpu.usagePercent ~= nil
+      and stats.cpu.usagePercent > CPU_BUSY_PERCENT then
+      nextEnv = "agitated"
+    elseif inputIdle then
+      nextEnv = "sleep"
+    end
+  end
+  if nextEnv ~= env then
+    env = nextEnv
+    noctalia.state.set("env", env)
+  end
 end
 
 function onIpc(event, _payload)
@@ -71,4 +93,7 @@ end
 
 loadState()
 publish()
+noctalia.idle.watch(SLEEP_AFTER_SECONDS, function(idle)
+  inputIdle = idle
+end)
 noctalia.setUpdateInterval(UPDATE_MS)
