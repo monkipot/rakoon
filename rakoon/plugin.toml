@@ -12,3 +12,14 @@ description = "A raccoon living in your bar"
 [[widget]]
 id = "pet"
 entry = "widget.luau"
+
+[[layer]]
+id = "desk"
+entry = "layer.luau"
+layer = "bottom"
+anchors = ["top", "left"]
+margins = { top = 300, left = 300 }
+width = 220
+height = 220
+output = "focused"
+click_through = true
