@@ -1,0 +1,14 @@
+id = "dev/rakoon"
+name = "Rakoon"
+version = "0.1.0"
+plugin_api = 52
+author = "monkipot"
+license = "MIT"
+dependencies = []
+tags = ["fun", "animation"]
+icon = "paw-print"
+description = "A raccoon living in your bar"
+
+[[widget]]
+id = "pet"
+entry = "widget.luau"
