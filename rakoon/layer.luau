@@ -48,9 +48,16 @@ local blinkT = 0
 local blinkClock = 0
 local nextBlink = 3
 local dirty = true
+local mood = tonumber(noctalia.state.get("mood")) or 50
 
 local function rand(a, b)
   return a + math.random() * (b - a)
+end
+
+local function walkChance()
+  if mood < 30 then return 0.25 end
+  if mood > 70 then return 0.75 end
+  return 0.5
 end
 
 local function currentFrame()
@@ -78,7 +85,7 @@ local function setState(next)
   frameIdx = 0
   frameT = 0
   if next == "idle" then
-    duration = rand(2, 5)
+    duration = rand(2, 5) * (mood < 30 and 1.8 or mood > 70 and 0.6 or 1)
     dir.x, dir.y = 0, 0
   elseif next == "look" then
     duration = 1.2
@@ -122,7 +129,7 @@ function onFrameTick(deltaMs)
       dirty = true
     end
     if stateT >= duration then
-      if math.random() < 0.5 then setState("look") else setState("walk") end
+      if math.random() < walkChance() then setState("look") else setState("walk") end
     end
   elseif state == "look" then
     if frameT >= LOOK_FRAME_MS then
@@ -173,6 +180,10 @@ function onIpc(event, _payload)
     noctalia.layer.hide("desk")
   end
 end
+
+noctalia.state.watch("mood", function(value)
+  mood = tonumber(value) or mood
+end)
 
 setState("idle")
 layer.setNeedsFrameTick(true)

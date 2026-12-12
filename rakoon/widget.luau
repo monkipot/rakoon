@@ -3,6 +3,11 @@
 local HEAD_FRAME = "frames/bar_idle_00.png"
 local HEAD_SIZE = 26
 
+local function publishTooltip()
+  local mood = tonumber(noctalia.state.get("mood")) or 50
+  barWidget.setTooltip("mood " .. math.floor(mood) .. "%")
+end
+
 local function render()
   barWidget.setImage(HEAD_FRAME, false, HEAD_SIZE, HEAD_SIZE)
 end
@@ -25,3 +30,9 @@ function onIpc(event, _payload)
     render()
   end
 end
+
+noctalia.state.watch("mood", function(_value)
+  publishTooltip()
+end)
+
+publishTooltip()

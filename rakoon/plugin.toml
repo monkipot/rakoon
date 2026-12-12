@@ -23,3 +23,7 @@ width = 220
 height = 220
 output = "focused"
 click_through = true
+
+[[service]]
+id = "brain"
+entry = "service.luau"
