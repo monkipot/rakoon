@@ -14,12 +14,50 @@ const BAR = {
     scale: 4.0,
 };
 
+const DESKTOP = {
+    x: 110,
+    groundY: 244,
+    scale: 2.2,
+};
+
 const TARGETS = {
     bar_idle: {
         out: "rakoon/frames/bar_idle_00.png",
         draw: `drawBarRaccoon(ctx, ${BAR.cx}, ${BAR.cy}, ${BAR.scale});`,
     },
 };
+
+const IDLE_PERIOD = 2 * Math.PI / 1.9;
+for (let i = 0; i < 4; i++) {
+    TARGETS[`idle_0${i}`] = {
+        out: `rakoon/frames/idle_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(IDLE_PERIOD * i / 4).toFixed(4)}, blink: false });`,
+    };
+}
+TARGETS.blink_00 = {
+    out: "rakoon/frames/blink_00.png",
+    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: 0, blink: true });`,
+};
+TARGETS.blink_01 = {
+    out: "rakoon/frames/blink_01.png",
+    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: 0, blink: false });`,
+};
+TARGETS.look_00 = {
+    out: "rakoon/frames/look_00.png",
+    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(Math.PI / 2 / 0.45).toFixed(4)}, blink: false });`,
+};
+TARGETS.look_01 = {
+    out: "rakoon/frames/look_01.png",
+    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(3 * Math.PI / 2 / 0.45).toFixed(4)}, blink: false });`,
+};
+
+const WALK_PERIOD = 2 * Math.PI / 9;
+for (let i = 0; i < 6; i++) {
+    TARGETS[`walk_0${i}`] = {
+        out: `rakoon/frames/walk_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(WALK_PERIOD * i / 6).toFixed(4)}, blink: false, pose: "walk" });`,
+    };
+}
 
 function driverPage(target) {
     return `<!doctype html>
@@ -28,7 +66,7 @@ function driverPage(target) {
 <body><canvas id="c" width="${SIZE}" height="${SIZE}"></canvas>
 <script>
 ${raccoonDrawing.toString()}
-const {drawBarRaccoon} = raccoonDrawing();
+const {drawBarRaccoon, drawRaccoon} = raccoonDrawing();
 const ctx = document.getElementById("c").getContext("2d");
 ${target.draw}
 </script></body></html>`;
