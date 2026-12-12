@@ -1,0 +1,12 @@
+[[plugin]]
+id = "dev/rakoon"
+name = "Rakoon"
+version = "0.1.0"
+updated_at = 1797086755
+added_at = 1797086755
+author = "monkipot"
+license = "MIT"
+icon = "paw-print"
+description = "A raccoon living in your bar"
+plugin_api = 52
+tags = ["fun", "animation"]
