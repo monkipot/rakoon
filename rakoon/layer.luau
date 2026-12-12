@@ -1,7 +1,10 @@
 --!nonstrict
 
-local PET = 96
-local SPEED = 40
+local PET = tonumber(noctalia.getConfig("size")) or 96
+local SPEED = tonumber(noctalia.getConfig("speed")) or 40
+local WANDER = noctalia.getConfig("wander") ~= false
+local CLICKABLE = noctalia.getConfig("clickable") == true
+local PET_LAYER = tostring(noctalia.getConfig("pet_layer") or "bottom")
 local SPRITE_ROOM = (220 - PET) / 2
 
 local IDLE_FRAMES = {
@@ -64,6 +67,7 @@ local nextBlink = 3
 local dirty = true
 local mood = tonumber(noctalia.state.get("mood")) or 50
 local env = tostring(noctalia.state.get("env") or "normal")
+local petClicks = tonumber(noctalia.state.get("petClicks")) or 0
 
 local function rand(a, b)
   return a + math.random() * (b - a)
@@ -92,8 +96,15 @@ local function render()
       height = PET,
       translateX = math.floor(pos.x),
       translateY = math.floor(pos.y),
+      onClick = "onPetClick",
     }),
   }))
+end
+
+function onPetClick()
+  if not CLICKABLE then return end
+  petClicks = petClicks + 1
+  noctalia.state.set("petClicks", petClicks)
 end
 
 local function setState(next)
@@ -172,7 +183,7 @@ function onFrameTick(deltaMs)
       dirty = true
     end
     if stateT >= duration then
-      if math.random() < walkChance() then setState("look") else setState("walk") end
+      if WANDER and math.random() < walkChance() then setState("walk") else setState("look") end
     end
   elseif state == "look" then
     if frameT >= LOOK_FRAME_MS then
@@ -233,6 +244,11 @@ end)
 noctalia.state.watch("env", function(value)
   applyEnv(tostring(value or "normal"))
 end)
+
+noctalia.layer.configure("desk", { clickThrough = not CLICKABLE })
+if PET_LAYER ~= "bottom" then
+  noctalia.layer.configure("desk", { layer = PET_LAYER })
+end
 
 if env == "agitated" then
   setState("walk")

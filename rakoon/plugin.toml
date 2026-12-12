@@ -9,6 +9,78 @@ tags = ["fun", "animation"]
 icon = "paw-print"
 description = "A raccoon living in your bar"
 
+[[setting]]
+key = "size"
+type = "int"
+label_key = "settings.size.label"
+default = 96
+min = 48
+max = 200
+
+[[setting]]
+key = "speed"
+type = "int"
+label_key = "settings.speed.label"
+default = 40
+min = 10
+max = 120
+
+[[setting]]
+key = "wander"
+type = "bool"
+label_key = "settings.wander.label"
+default = true
+
+[[setting]]
+key = "clickable"
+type = "bool"
+label_key = "settings.clickable.label"
+description_key = "settings.clickable.description"
+default = false
+
+[[setting]]
+key = "pet_layer"
+type = "select"
+label_key = "settings.pet_layer.label"
+options = [
+  { value = "bottom", label_key = "settings.pet_layer.bottom" },
+  { value = "top", label_key = "settings.pet_layer.top" },
+  { value = "overlay", label_key = "settings.pet_layer.overlay" },
+]
+default = "bottom"
+
+[[setting]]
+key = "start_detached"
+type = "bool"
+label_key = "settings.start_detached.label"
+default = false
+
+[[setting]]
+key = "sleep_after_min"
+type = "int"
+label_key = "settings.sleep_after_min.label"
+default = 10
+
+[[setting]]
+key = "react_music"
+type = "bool"
+label_key = "settings.react_music.label"
+default = true
+
+[[setting]]
+key = "react_cpu"
+type = "bool"
+label_key = "settings.react_cpu.label"
+default = true
+
+[[setting]]
+key = "bar_size"
+type = "int"
+label_key = "settings.bar_size.label"
+default = 26
+min = 20
+max = 40
+
 [[widget]]
 id = "pet"
 entry = "widget.luau"

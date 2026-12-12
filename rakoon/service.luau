@@ -14,8 +14,10 @@ local idleMs = 0
 local saveMs = 0
 local inputIdle = false
 local env = "normal"
-local SLEEP_AFTER_SECONDS = 300
+local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after_min")) or 10) * 60
 local CPU_BUSY_PERCENT = 85
+local REACT_MUSIC = noctalia.getConfig("react_music") ~= false
+local REACT_CPU = noctalia.getConfig("react_cpu") ~= false
 
 local function loadState()
   local dir = noctalia.pluginDataDir()
@@ -56,11 +58,11 @@ function update()
 
   local nextEnv = "normal"
   local player = noctalia.mediaPlayer()
-  if player ~= nil and player.status == "Playing" then
+  if REACT_MUSIC and player ~= nil and player.status == "Playing" then
     nextEnv = "dance"
   else
     local stats = noctalia.systemStats()
-    if stats ~= nil and stats.cpu ~= nil and stats.cpu.usagePercent ~= nil
+    if REACT_CPU and stats ~= nil and stats.cpu ~= nil and stats.cpu.usagePercent ~= nil
       and stats.cpu.usagePercent > CPU_BUSY_PERCENT then
       nextEnv = "agitated"
     elseif inputIdle then
@@ -73,11 +75,15 @@ function update()
   end
 end
 
+local function applyPet()
+  idleMs = 0
+  mood = math.min(MOOD_MAX, mood + PET_BOOST)
+  publish()
+end
+
 function onIpc(event, _payload)
   if event == "pet" then
-    idleMs = 0
-    mood = math.min(MOOD_MAX, mood + PET_BOOST)
-    publish()
+    applyPet()
   elseif event == "detach" then
     noctalia.state.set("detached", true)
     noctalia.layer.show("desk")
@@ -97,3 +103,16 @@ noctalia.idle.watch(SLEEP_AFTER_SECONDS, function(idle)
   inputIdle = idle
 end)
 noctalia.setUpdateInterval(UPDATE_MS)
+
+local petSeen = tonumber(noctalia.state.get("petClicks")) or 0
+noctalia.state.watch("petClicks", function(value)
+  local n = tonumber(value)
+  if n ~= nil and n > petSeen then
+    petSeen = n
+    applyPet()
+  end
+end)
+
+if noctalia.getConfig("start_detached") == true then
+  noctalia.layer.show("desk")
+end

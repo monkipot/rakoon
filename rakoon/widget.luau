@@ -1,7 +1,7 @@
 --!nonstrict
 
 local HEAD_FRAME = "frames/bar_idle_00.png"
-local HEAD_SIZE = 26
+local HEAD_SIZE = tonumber(noctalia.getConfig("bar_size")) or 26
 
 local function publishTooltip()
   local mood = tonumber(noctalia.state.get("mood")) or 50
