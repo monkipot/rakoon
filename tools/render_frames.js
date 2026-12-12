@@ -59,6 +59,22 @@ for (let i = 0; i < 6; i++) {
     };
 }
 
+const SLEEP_PERIOD = 2 * Math.PI / 1.4;
+for (let i = 0; i < 4; i++) {
+    TARGETS[`sleep_0${i}`] = {
+        out: `rakoon/frames/sleep_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(SLEEP_PERIOD * i / 4).toFixed(4)}, blink: false, pose: "sleep" });`,
+    };
+}
+
+const DANCE_PERIOD = 2 * Math.PI / 7;
+for (let i = 0; i < 4; i++) {
+    TARGETS[`dance_0${i}`] = {
+        out: `rakoon/frames/dance_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(DANCE_PERIOD * i / 4).toFixed(4)}, blink: false, pose: "dance" });`,
+    };
+}
+
 function driverPage(target) {
     return `<!doctype html>
 <html><head><meta charset="utf-8">
