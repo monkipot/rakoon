@@ -2,10 +2,18 @@
 
 local HEAD_FRAME = "frames/bar_idle_00.png"
 local HEAD_SIZE = tonumber(noctalia.getConfig("bar_size")) or 26
+local ENV_KEYS = { sleep = "tooltip.sleeping", dance = "tooltip.dancing", agitated = "tooltip.restless" }
 
 local function publishTooltip()
   local mood = tonumber(noctalia.state.get("mood")) or 50
-  barWidget.setTooltip(noctalia.tr("tooltip.mood") .. " " .. math.floor(mood) .. "%")
+  local text = noctalia.tr("tooltip.mood") .. " " .. math.floor(mood) .. "%"
+  if noctalia.state.get("detached") == true then
+    local key = ENV_KEYS[tostring(noctalia.state.get("env") or "normal")]
+    if key then
+      text = text .. " — " .. noctalia.tr(key)
+    end
+  end
+  barWidget.setTooltip(text)
 end
 
 local function render()
@@ -20,9 +28,9 @@ function onRightClick()
   noctalia.state.set("detached", false)
 end
 
-noctalia.state.watch("mood", function(_value)
-  publishTooltip()
-end)
+noctalia.state.watch("mood", publishTooltip)
+noctalia.state.watch("env", publishTooltip)
+noctalia.state.watch("detached", publishTooltip)
 
 publishTooltip()
 render()

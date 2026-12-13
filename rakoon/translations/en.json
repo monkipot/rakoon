@@ -13,5 +13,8 @@
   "settings.react_music.label": "Dance to music",
   "settings.react_cpu.label": "Restless on high CPU",
   "settings.bar_size.label": "Bar head size",
-  "tooltip.mood": "mood"
+  "tooltip.mood": "mood",
+  "tooltip.sleeping": "sleeping",
+  "tooltip.dancing": "dancing",
+  "tooltip.restless": "restless"
 }
