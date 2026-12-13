@@ -17,7 +17,7 @@ function onOpen()
   local detached = noctalia.state.get("detached") == true
   panel.render(ui.column({ flexGrow = 1, gap = 2, align = "stretch" }, {
     item(
-      detached and "undo-2" or "monitor",
+      detached and "arrow-back-up" or "device-desktop",
       noctalia.tr(detached and "menu.recall" or "menu.detach"),
       function()
         noctalia.state.set("detached", not detached)
