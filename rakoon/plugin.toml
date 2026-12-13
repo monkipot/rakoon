@@ -99,3 +99,13 @@ click_through = true
 [[service]]
 id = "brain"
 entry = "service.luau"
+
+[[panel]]
+id = "menu"
+entry = "menu.luau"
+width = 200
+height = 110
+placement = "attached"
+position = "auto"
+open_near_click = true
+dismiss_on_outside_click = true

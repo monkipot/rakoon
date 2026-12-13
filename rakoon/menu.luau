@@ -1,0 +1,30 @@
+--!nonstrict
+
+local function item(glyph, label, action)
+  return ui.button({
+    glyph = glyph,
+    text = label,
+    variant = "ghost",
+    contentAlign = "start",
+    onClick = function()
+      panel.close()
+      action()
+    end,
+  })
+end
+
+function onOpen()
+  local detached = noctalia.state.get("detached") == true
+  panel.render(ui.column({ flexGrow = 1, gap = 2, align = "stretch" }, {
+    item(
+      detached and "undo-2" or "monitor",
+      noctalia.tr(detached and "menu.recall" or "menu.detach"),
+      function()
+        noctalia.state.set("detached", not detached)
+      end
+    ),
+    item("settings", noctalia.tr("menu.settings"), function()
+      noctalia.openSettings()
+    end),
+  }))
+end
