@@ -16,8 +16,12 @@ local ANIM = {
       "frames/idle_01.png",
       "frames/idle_02.png",
       "frames/idle_03.png",
+      "frames/idle_04.png",
+      "frames/idle_05.png",
+      "frames/idle_06.png",
+      "frames/idle_07.png",
     },
-    ms = 828,
+    ms = 827,
   },
   walk = {
     frames = {
@@ -62,7 +66,37 @@ local ANIM = {
     },
     ms = 224,
   },
+  sway = {
+    frames = {
+      "frames/sway_00.png",
+      "frames/sway_01.png",
+      "frames/sway_02.png",
+      "frames/sway_03.png",
+    },
+    ms = 224,
+  },
+  groom = {
+    frames = {
+      "frames/groom_00.png",
+      "frames/groom_01.png",
+      "frames/groom_02.png",
+      "frames/groom_03.png",
+      "frames/groom_04.png",
+    },
+    ms = 179,
+  },
+  stretch = {
+    frames = {
+      "frames/stretch_00.png",
+      "frames/stretch_01.png",
+      "frames/stretch_02.png",
+      "frames/stretch_03.png",
+    },
+    ms = 523,
+  },
 }
+
+local DANCE_SLOW = { frames = ANIM.dance.frames, ms = 450 }
 
 local WALK_MAX_SECONDS = 6
 local PET_MS = 1200
@@ -86,6 +120,8 @@ local dirty = true
 local mood = tonumber(noctalia.state.get("mood")) or 50
 local env = tostring(noctalia.state.get("env") or "normal")
 local petClicks = tonumber(noctalia.state.get("petClicks")) or 0
+local danceMode = "groove"
+local danceAnim = ANIM.dance
 
 local function rand(a, b)
   return a + math.random() * (b - a)
@@ -107,8 +143,14 @@ local function currentFrame()
   if petT >= 0 then
     return ANIM.look.frames[math.floor(petT / ANIM.look.ms) % #ANIM.look.frames + 1]
   end
-  if env == "sleep" or env == "dance" then
-    return ANIM[env].frames[frameIdx + 1]
+  if env == "sleep" then
+    return ANIM.sleep.frames[frameIdx + 1]
+  end
+  if env == "dance" then
+    if danceMode == "rest" and blinkIdx >= 0 then
+      return ANIM.blink.frames[blinkIdx + 1]
+    end
+    return danceAnim.frames[frameIdx + 1]
   end
   if blinkIdx >= 0 then
     return ANIM.blink.frames[blinkIdx + 1]
@@ -152,12 +194,41 @@ local function setState(next)
     dir.x, dir.y = 0, 0
   elseif next == "look" then
     duration = 1.2
-  else
+  elseif next == "walk" then
     dir.x = math.random() < 0.5 and -1 or 1
     dir.y = rand(-0.8, 0.8)
     walkDist = 0
     walkTarget = rand(60, 240)
   end
+  dirty = true
+end
+
+local function pickDanceMode()
+  local r = math.random()
+  if r < 0.35 then
+    danceMode = "groove"
+    danceAnim = ANIM.dance
+    duration = rand(2, 4)
+  elseif r < 0.55 then
+    danceMode = "slow"
+    danceAnim = DANCE_SLOW
+    duration = rand(2, 4)
+  elseif r < 0.75 then
+    danceMode = "sway"
+    danceAnim = ANIM.sway
+    duration = rand(2, 4)
+  elseif r < 0.87 then
+    danceMode = "look"
+    danceAnim = ANIM.look
+    duration = 1.2
+  else
+    danceMode = "rest"
+    danceAnim = ANIM.idle
+    duration = rand(2, 4)
+  end
+  stateT = 0
+  frameIdx = 0
+  frameT = 0
   dirty = true
 end
 
@@ -182,6 +253,8 @@ local function applyEnv(nextEnv)
     setState("idle")
   elseif env == "agitated" then
     setState("walk")
+  elseif env == "dance" then
+    pickDanceMode()
   end
 end
 
@@ -193,18 +266,26 @@ local function advanceAnim(anim)
   end
 end
 
+local function tickBlinkClock(dt)
+  if blinkIdx >= 0 then return end
+  blinkClock = blinkClock + dt
+  if blinkClock >= nextBlink then
+    blinkIdx = 0
+    blinkT = 0
+    dirty = true
+  end
+end
+
 local function tickIdle(dt)
   advanceAnim(ANIM.idle)
-  if blinkIdx < 0 then
-    blinkClock = blinkClock + dt
-    if blinkClock >= nextBlink then
-      blinkIdx = 0
-      blinkT = 0
-      dirty = true
-    end
-  end
+  tickBlinkClock(dt)
   if stateT >= duration then
-    if WANDER and math.random() < walkChance() then
+    local r = math.random()
+    if r < 0.1 then
+      setState("groom")
+    elseif r < 0.2 then
+      setState("stretch")
+    elseif WANDER and math.random() < walkChance() then
       setState("walk")
     else
       setState("look")
@@ -215,6 +296,13 @@ end
 local function tickLook()
   advanceAnim(ANIM.look)
   if stateT >= duration then
+    setState("idle")
+  end
+end
+
+local function tickPose(anim)
+  advanceAnim(anim)
+  if stateT >= #anim.frames * anim.ms / 1000 then
     setState("idle")
   end
 end
@@ -232,6 +320,16 @@ local function tickWalk(dt)
     else
       setState("idle")
     end
+  end
+end
+
+local function tickDance(dt)
+  advanceAnim(danceAnim)
+  if danceMode == "rest" then
+    tickBlinkClock(dt)
+  end
+  if stateT >= duration then
+    pickDanceMode()
   end
 end
 
@@ -264,12 +362,16 @@ function onFrameTick(deltaMs)
     stateT = stateT + dt
     frameT = frameT + ms
 
-    if env == "sleep" or env == "dance" then
-      advanceAnim(ANIM[env])
+    if env == "sleep" then
+      advanceAnim(ANIM.sleep)
+    elseif env == "dance" then
+      tickDance(dt)
     elseif state == "idle" then
       tickIdle(dt)
     elseif state == "look" then
       tickLook()
+    elseif state == "groom" or state == "stretch" then
+      tickPose(ANIM[state])
     else
       tickWalk(dt)
     end
@@ -307,6 +409,8 @@ end
 
 if env == "agitated" then
   setState("walk")
+elseif env == "dance" then
+  pickDanceMode()
 else
   setState("idle")
 end

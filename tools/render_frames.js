@@ -27,11 +27,11 @@ const TARGETS = {
     },
 };
 
-const IDLE_PERIOD = 2 * Math.PI / 1.9;
-for (let i = 0; i < 4; i++) {
+const IDLE_PERIOD = 2 * Math.PI / .95;
+for (let i = 0; i < 8; i++) {
     TARGETS[`idle_0${i}`] = {
         out: `rakoon/frames/idle_0${i}.png`,
-        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(IDLE_PERIOD * i / 4).toFixed(4)}, blink: false });`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(IDLE_PERIOD * i / 8).toFixed(4)}, blink: false });`,
     };
 }
 TARGETS.blink_00 = {
@@ -44,11 +44,11 @@ TARGETS.blink_01 = {
 };
 TARGETS.look_00 = {
     out: "rakoon/frames/look_00.png",
-    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(Math.PI / 2 / 0.45).toFixed(4)}, blink: false });`,
+    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(Math.PI / 2 / 0.475).toFixed(4)}, blink: false });`,
 };
 TARGETS.look_01 = {
     out: "rakoon/frames/look_01.png",
-    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(3 * Math.PI / 2 / 0.45).toFixed(4)}, blink: false });`,
+    draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(3 * Math.PI / 2 / 0.475).toFixed(4)}, blink: false });`,
 };
 
 const WALK_PERIOD = 2 * Math.PI / 9;
@@ -72,6 +72,29 @@ for (let i = 0; i < 4; i++) {
     TARGETS[`dance_0${i}`] = {
         out: `rakoon/frames/dance_0${i}.png`,
         draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(DANCE_PERIOD * i / 4).toFixed(4)}, blink: false, pose: "dance" });`,
+    };
+}
+
+for (let i = 0; i < 4; i++) {
+    TARGETS[`sway_0${i}`] = {
+        out: `rakoon/frames/sway_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(DANCE_PERIOD * i / 4).toFixed(4)}, blink: false, pose: "sway" });`,
+    };
+}
+
+const GROOM_PERIOD = 2 * Math.PI / 7;
+for (let i = 0; i < 5; i++) {
+    TARGETS[`groom_0${i}`] = {
+        out: `rakoon/frames/groom_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(GROOM_PERIOD * i / 5).toFixed(4)}, blink: false, pose: "groom" });`,
+    };
+}
+
+const STRETCH_PERIOD = 2 * Math.PI / 3;
+for (let i = 0; i < 4; i++) {
+    TARGETS[`stretch_0${i}`] = {
+        out: `rakoon/frames/stretch_0${i}.png`,
+        draw: `drawRaccoon(ctx, ${DESKTOP.x}, ${DESKTOP.groundY}, ${DESKTOP.scale}, { t: ${(STRETCH_PERIOD * i / 4).toFixed(4)}, blink: false, pose: "stretch" });`,
     };
 }
 

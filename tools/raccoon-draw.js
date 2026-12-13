@@ -143,13 +143,15 @@ function raccoonDrawing() {
 
     function drawRaccoon(ctx, x, groundY, s, st) {
         const t = st.t;
-        let bob = Math.sin(t * 1.9) * 1.1;
-        let headDY = Math.sin(t * 1.9) * .8;
-        let look = Math.sin(t * .45) * .8;
+        let bob = Math.sin(t * .95) * 1.1;
+        let headDY = Math.sin(t * .95) * .8;
+        let look = Math.sin(t * .475) * .8;
         let stepL = 0, stepR = 0;
         let squash = 1;
         let tilt = 0;
         let liftL = 0, liftR = 0;
+        let dx = 0;
+        let headDX = 0;
 
         if (st.pose === "walk") {
             const ph = t * 9;
@@ -170,22 +172,57 @@ function raccoonDrawing() {
             liftL = Math.max(0, Math.sin(ph));
             liftR = Math.max(0, -Math.sin(ph));
             look = Math.sin(ph * .8) * .7;
+        } else if (st.pose === "sway") {
+            const ph = t * 7;
+            const side = Math.sin(ph);
+            dx = side * 3;
+            bob = -Math.abs(Math.sin(ph)) * 1.2;
+            tilt = side * .12;
+            look = side * .7;
+        } else if (st.pose === "groom") {
+            const ph = t * 7;
+            squash = .96;
+            bob = Math.sin(ph) * .6;
+            headDX = -1.5;
+            headDY = 1;
+            look = 0;
+        } else if (st.pose === "stretch") {
+            const ph = t * 3;
+            squash = .75;
+            bob = Math.sin(ph) * .8;
+            tilt = -.18;
+            headDX = -10;
+            headDY = -2;
+            look = -.5;
         }
 
         ctx.save();
-        ctx.translate(x, groundY);
+        ctx.translate(x + dx * s, groundY);
         ctx.scale(s, s);
         ctx.rotate(tilt);
         ctx.lineJoin = "round";
 
-        tail(ctx, t * (st.pose === "walk" ? 5 : st.pose === "dance" ? 9 : 2.2), st.pose === "sleep");
+        tail(ctx, t * (st.pose === "walk" ? 9 : st.pose === "dance" ? 9 : st.pose === "sway" ? 7 : st.pose === "stretch" ? 3 : st.pose === "groom" ? 7 : 1.9), st.pose === "sleep");
         foot(ctx, -1, stepL, 0);
         foot(ctx, 1, stepR, 0);
         body(ctx, squash, bob);
-        arm(ctx, -1, liftL, bob);
-        arm(ctx, 1, liftR, bob);
+        if (st.pose !== "stretch") {
+            arm(ctx, -1, liftL, bob);
+            arm(ctx, 1, liftR, bob);
+        }
 
-        head(ctx, 0, -70 * squash + bob + headDY, 21, look, st.blink, st.pose === "sleep");
+        head(ctx, headDX, -70 * squash + bob + headDY, 21, look, st.blink,
+            st.pose === "sleep" || st.pose === "groom" || st.pose === "stretch");
+
+        if (st.pose === "groom") {
+            const ph = t * 7;
+            ellipse(ctx, -15, -60, 4.6, 24, C.fur, .12);
+            ellipse(ctx, -12 + Math.sin(ph) * 1.4, -84 + Math.cos(ph) * 1.1, 5.4, 6.8, C.fur, -.4);
+        } else if (st.pose === "stretch") {
+            ellipse(ctx, -16, -6, 13, 4.2, C.fur, -.14);
+            ellipse(ctx, -12, -3.5, 13, 4.2, C.furDark, -.08);
+            ellipse(ctx, 16, -40, 10.5, 10, C.fur);
+        }
 
         ctx.restore();
 
