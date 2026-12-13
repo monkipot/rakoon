@@ -106,3 +106,4 @@ entry = "menu.luau"
 width = 200
 height = 110
 placement = "attached"
+open_near_click = true
