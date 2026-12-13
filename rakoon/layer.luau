@@ -113,6 +113,7 @@ local function setState(next)
   stateT = 0
   frameIdx = 0
   frameT = 0
+  blinkIdx = -1
   if next == "idle" then
     duration = rand(2, 5) * (mood < 30 and 1.8 or mood > 70 and 0.6 or 1)
     dir.x, dir.y = 0, 0

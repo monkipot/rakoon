@@ -4,6 +4,8 @@ local MOOD_DEFAULT = 50
 local MOOD_MIN = 0
 local MOOD_MAX = 100
 local PET_BOOST = 6
+local MUSIC_BOOST = 2
+local MUSIC_BOOST_MS = 5 * 60 * 1000
 local DECAY_MS = 8 * 60 * 1000
 local SAVE_MS = 60 * 1000
 local UPDATE_MS = 5000
@@ -11,6 +13,7 @@ local UPDATE_MS = 5000
 local statePath = nil
 local mood = MOOD_DEFAULT
 local idleMs = 0
+local musicMs = 0
 local saveMs = 0
 local inputIdle = false
 local env = "normal"
@@ -49,6 +52,18 @@ function update()
       mood = mood - 1
       publish()
     end
+  end
+  if env == "dance" then
+    musicMs = musicMs + UPDATE_MS
+    if musicMs >= MUSIC_BOOST_MS then
+      musicMs = 0
+      if mood < MOOD_MAX then
+        mood = math.min(MOOD_MAX, mood + MUSIC_BOOST)
+        publish()
+      end
+    end
+  else
+    musicMs = 0
   end
   saveMs = saveMs + UPDATE_MS
   if saveMs >= SAVE_MS then
