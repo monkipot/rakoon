@@ -12,11 +12,6 @@ local function render()
   barWidget.setImage(HEAD_FRAME, false, HEAD_SIZE, HEAD_SIZE)
 end
 
-function update()
-  noctalia.setUpdateInterval(1000)
-  render()
-end
-
 function onClick()
   noctalia.layer.show("desk")
 end
@@ -30,3 +25,4 @@ noctalia.state.watch("mood", function(_value)
 end)
 
 publishTooltip()
+render()
