@@ -96,6 +96,15 @@ height = 220
 output = "focused"
 click_through = true
 
+[[layer]]
+id = "place"
+entry = "place.luau"
+layer = "overlay"
+anchors = ["top", "bottom", "left", "right"]
+margins = { top = 0, left = 0, right = 0, bottom = 0 }
+output = "focused"
+click_through = false
+
 [[service]]
 id = "brain"
 entry = "service.luau"
@@ -104,6 +113,6 @@ entry = "service.luau"
 id = "menu"
 entry = "menu.luau"
 width = 200
-height = 110
+height = 150
 placement = "attached"
 open_near_click = true

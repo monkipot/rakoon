@@ -23,6 +23,9 @@ local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after
 local CPU_BUSY_PERCENT = 85
 local REACT_MUSIC = noctalia.getConfig("react_music") ~= false
 local REACT_CPU = noctalia.getConfig("react_cpu") ~= false
+local BOX = 220
+local posX = 300
+local posY = 300
 
 local function loadState()
   local dir = noctalia.pluginDataDir()
@@ -31,14 +34,20 @@ local function loadState()
   local raw = noctalia.readFile(statePath)
   if not raw then return end
   local ok, data = pcall(noctalia.json.decode, raw)
-  if ok and type(data) == "table" and type(data.mood) == "number" then
-    mood = math.max(MOOD_MIN, math.min(MOOD_MAX, math.floor(data.mood)))
+  if ok and type(data) == "table" then
+    if type(data.mood) == "number" then
+      mood = math.max(MOOD_MIN, math.min(MOOD_MAX, math.floor(data.mood)))
+    end
+    if type(data.x) == "number" and type(data.y) == "number" then
+      posX = data.x
+      posY = data.y
+    end
   end
 end
 
 local function saveState()
   if statePath then
-    noctalia.writeFile(statePath, noctalia.json.encode({ v = 1, mood = mood }))
+    noctalia.writeFile(statePath, noctalia.json.encode({ v = 1, mood = mood, x = posX, y = posY }))
   end
 end
 
@@ -122,6 +131,30 @@ local function applyPet()
   noctalia.state.set("pets", pets)
 end
 
+local function screenBounds()
+  local w, h = 0, 0
+  for _, out in ipairs(noctalia.outputs() or {}) do
+    w = math.max(w, out.width or 0)
+    h = math.max(h, out.height or 0)
+  end
+  return w, h
+end
+
+local function clampPos(x, y)
+  local w, h = screenBounds()
+  if w <= 0 or h <= 0 then
+    return math.floor(x), math.floor(y)
+  end
+  return math.floor(math.max(0, math.min(x, w - BOX))),
+    math.floor(math.max(0, math.min(y, h - BOX)))
+end
+
+local function showDesk()
+  local x, y = clampPos(posX, posY)
+  noctalia.layer.show("desk")
+  noctalia.layer.configure("desk", { margins = { top = y, left = x } })
+end
+
 function onIpc(event, _payload)
   if event == "pet" then
     applyPet()
@@ -139,10 +172,11 @@ end
 loadState()
 savedMood = mood
 publishMood()
-local startDetached = noctalia.getConfig("start_detached") == true
+local startDetached = noctalia.state.get("detached") == true
+  or noctalia.getConfig("start_detached") == true
 noctalia.state.set("detached", startDetached)
 if startDetached then
-  noctalia.layer.show("desk")
+  showDesk()
 end
 noctalia.idle.watch(SLEEP_AFTER_SECONDS, function(idle)
   inputIdle = idle
@@ -160,8 +194,27 @@ end)
 
 noctalia.state.watch("detached", function(value)
   if value then
-    noctalia.layer.show("desk")
+    showDesk()
   else
     noctalia.layer.hide("desk")
   end
+end)
+
+noctalia.state.watch("place", function(value)
+  if value ~= true then
+    noctalia.layer.hide("place")
+    return
+  end
+  if noctalia.state.get("detached") ~= true then
+    noctalia.state.set("detached", true)
+  end
+  noctalia.layer.show("place")
+end)
+
+noctalia.state.watch("place_pos", function(value)
+  if type(value) ~= "table" then return end
+  posX, posY = clampPos(tonumber(value.x) or 0, tonumber(value.y) or 0)
+  saveState()
+  showDesk()
+  noctalia.state.set("place", false)
 end)

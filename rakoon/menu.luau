@@ -23,6 +23,9 @@ function onOpen()
         noctalia.state.set("detached", not detached)
       end
     ),
+    item("arrows-move", noctalia.tr("menu.place"), function()
+      noctalia.state.set("place", true)
+    end),
     item("settings", noctalia.tr("menu.settings"), function()
       noctalia.openSettings()
     end),
