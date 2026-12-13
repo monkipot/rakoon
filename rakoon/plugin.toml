@@ -6,7 +6,7 @@ author = "monkipot"
 license = "MIT"
 dependencies = []
 tags = ["fun", "animation"]
-icon = "paw-print"
+icon = "paw"
 description = "A raccoon living in your bar"
 
 [[setting]]
@@ -106,6 +106,3 @@ entry = "menu.luau"
 width = 200
 height = 110
 placement = "attached"
-position = "auto"
-open_near_click = true
-dismiss_on_outside_click = true
