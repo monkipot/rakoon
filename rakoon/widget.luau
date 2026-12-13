@@ -25,12 +25,6 @@ function onRightClick()
   noctalia.layer.hide("desk")
 end
 
-function onIpc(event, _payload)
-  if event == "refresh" then
-    render()
-  end
-end
-
 noctalia.state.watch("mood", function(_value)
   publishTooltip()
 end)
