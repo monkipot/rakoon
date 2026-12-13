@@ -265,14 +265,6 @@ function onFrameTick(deltaMs)
   end
 end
 
-function onIpc(event, _payload)
-  if event == "detach" then
-    noctalia.layer.show("desk")
-  elseif event == "recall" then
-    noctalia.layer.hide("desk")
-  end
-end
-
 noctalia.state.watch("mood", function(value)
   mood = tonumber(value) or mood
 end)

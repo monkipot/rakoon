@@ -13,11 +13,11 @@ local function render()
 end
 
 function onClick()
-  noctalia.layer.show("desk")
+  noctalia.state.set("detached", true)
 end
 
 function onRightClick()
-  noctalia.layer.hide("desk")
+  noctalia.state.set("detached", false)
 end
 
 noctalia.state.watch("mood", function(_value)

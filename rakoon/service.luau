@@ -124,10 +124,8 @@ function onIpc(event, _payload)
     applyPet()
   elseif event == "detach" then
     noctalia.state.set("detached", true)
-    noctalia.layer.show("desk")
   elseif event == "recall" then
     noctalia.state.set("detached", false)
-    noctalia.layer.hide("desk")
   end
 end
 
@@ -138,6 +136,11 @@ end
 loadState()
 savedMood = mood
 publishMood()
+local startDetached = noctalia.getConfig("start_detached") == true
+noctalia.state.set("detached", startDetached)
+if startDetached then
+  noctalia.layer.show("desk")
+end
 noctalia.idle.watch(SLEEP_AFTER_SECONDS, function(idle)
   inputIdle = idle
 end)
@@ -152,6 +155,10 @@ noctalia.state.watch("petClicks", function(value)
   end
 end)
 
-if noctalia.getConfig("start_detached") == true then
-  noctalia.layer.show("desk")
-end
+noctalia.state.watch("detached", function(value)
+  if value then
+    noctalia.layer.show("desk")
+  else
+    noctalia.layer.hide("desk")
+  end
+end)
