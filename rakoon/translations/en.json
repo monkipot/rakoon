@@ -12,5 +12,6 @@
   "settings.sleep_after_min.label": "Sleep after (minutes)",
   "settings.react_music.label": "Dance to music",
   "settings.react_cpu.label": "Restless on high CPU",
-  "settings.bar_size.label": "Bar head size"
+  "settings.bar_size.label": "Bar head size",
+  "tooltip.mood": "mood"
 }

@@ -5,7 +5,7 @@ local HEAD_SIZE = tonumber(noctalia.getConfig("bar_size")) or 26
 
 local function publishTooltip()
   local mood = tonumber(noctalia.state.get("mood")) or 50
-  barWidget.setTooltip("mood " .. math.floor(mood) .. "%")
+  barWidget.setTooltip(noctalia.tr("tooltip.mood") .. " " .. math.floor(mood) .. "%")
 end
 
 local function render()
