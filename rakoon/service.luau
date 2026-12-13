@@ -15,6 +15,7 @@ local mood = MOOD_DEFAULT
 local idleMs = 0
 local musicMs = 0
 local saveMs = 0
+local savedMood = nil
 local inputIdle = false
 local env = "normal"
 local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after_min")) or 10) * 60
@@ -40,37 +41,52 @@ local function saveState()
   end
 end
 
-local function publish()
+local function publishMood()
   noctalia.state.set("mood", mood)
 end
 
-function update()
+local function publishEnv()
+  noctalia.state.set("env", env)
+end
+
+local function decayTick()
   idleMs = idleMs + UPDATE_MS
   if idleMs >= DECAY_MS then
     idleMs = 0
     if mood > MOOD_MIN then
       mood = mood - 1
-      publish()
+      publishMood()
     end
   end
+end
+
+local function musicTick()
   if env == "dance" then
     musicMs = musicMs + UPDATE_MS
     if musicMs >= MUSIC_BOOST_MS then
       musicMs = 0
       if mood < MOOD_MAX then
         mood = math.min(MOOD_MAX, mood + MUSIC_BOOST)
-        publish()
+        publishMood()
       end
     end
   else
     musicMs = 0
   end
+end
+
+local function saveTick()
   saveMs = saveMs + UPDATE_MS
   if saveMs >= SAVE_MS then
     saveMs = 0
-    saveState()
+    if mood ~= savedMood then
+      savedMood = mood
+      saveState()
+    end
   end
+end
 
+local function detectEnv()
   local nextEnv = "normal"
   local player = noctalia.mediaPlayer()
   if REACT_MUSIC and player ~= nil and player.status == "Playing" then
@@ -86,14 +102,21 @@ function update()
   end
   if nextEnv ~= env then
     env = nextEnv
-    noctalia.state.set("env", env)
+    publishEnv()
   end
+end
+
+function update()
+  decayTick()
+  musicTick()
+  saveTick()
+  detectEnv()
 end
 
 local function applyPet()
   idleMs = 0
   mood = math.min(MOOD_MAX, mood + PET_BOOST)
-  publish()
+  publishMood()
 end
 
 function onIpc(event, _payload)
@@ -113,7 +136,8 @@ function onExit()
 end
 
 loadState()
-publish()
+savedMood = mood
+publishMood()
 noctalia.idle.watch(SLEEP_AFTER_SECONDS, function(idle)
   inputIdle = idle
 end)
