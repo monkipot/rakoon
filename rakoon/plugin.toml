@@ -62,18 +62,6 @@ label_key = "settings.sleep_after_min.label"
 default = 10
 
 [[setting]]
-key = "react_music"
-type = "bool"
-label_key = "settings.react_music.label"
-default = true
-
-[[setting]]
-key = "react_cpu"
-type = "bool"
-label_key = "settings.react_cpu.label"
-default = true
-
-[[setting]]
 key = "bar_size"
 type = "int"
 label_key = "settings.bar_size.label"

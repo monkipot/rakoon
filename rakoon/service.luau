@@ -21,8 +21,6 @@ local env = "normal"
 local pets = 0
 local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after_min")) or 10) * 60
 local CPU_BUSY_PERCENT = 85
-local REACT_MUSIC = noctalia.getConfig("react_music") ~= false
-local REACT_CPU = noctalia.getConfig("react_cpu") ~= false
 local BOX = 220
 local posX = 300
 local posY = 300
@@ -99,11 +97,11 @@ end
 local function detectEnv()
   local nextEnv = "normal"
   local player = noctalia.mediaPlayer()
-  if REACT_MUSIC and player ~= nil and player.status == "Playing" then
+  if player ~= nil and player.status == "Playing" then
     nextEnv = "dance"
   else
     local stats = noctalia.systemStats()
-    if REACT_CPU and stats ~= nil and stats.cpu ~= nil and stats.cpu.usagePercent ~= nil
+    if stats ~= nil and stats.cpu ~= nil and stats.cpu.usagePercent ~= nil
       and stats.cpu.usagePercent > CPU_BUSY_PERCENT then
       nextEnv = "agitated"
     elseif inputIdle then
