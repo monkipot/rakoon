@@ -65,6 +65,7 @@ local ANIM = {
 }
 
 local WALK_MAX_SECONDS = 6
+local PET_MS = 1200
 
 local pos = { x = 0, y = 0 }
 local dir = { x = 0, y = 0 }
@@ -80,6 +81,7 @@ local blinkIdx = -1
 local blinkT = 0
 local blinkClock = 0
 local nextBlink = 3
+local petT = -1
 local dirty = true
 local mood = tonumber(noctalia.state.get("mood")) or 50
 local env = tostring(noctalia.state.get("env") or "normal")
@@ -102,6 +104,9 @@ local function walkChance()
 end
 
 local function currentFrame()
+  if petT >= 0 then
+    return ANIM.look.frames[math.floor(petT / ANIM.look.ms) % #ANIM.look.frames + 1]
+  end
   if env == "sleep" or env == "dance" then
     return ANIM[env].frames[frameIdx + 1]
   end
@@ -111,6 +116,12 @@ local function currentFrame()
   return ANIM[state].frames[frameIdx + 1]
 end
 
+local function petBounce()
+  if petT < 0 then return 0 end
+  local phase = (petT % (PET_MS / 2)) / (PET_MS / 2)
+  return -math.floor(6 * math.sin(phase * math.pi))
+end
+
 local function render()
   layer.render(ui.column({ flexGrow = 1, align = "center", justify = "center" }, {
     ui.image({
@@ -118,7 +129,7 @@ local function render()
       width = SPRITE_SIZE,
       height = SPRITE_SIZE,
       translateX = math.floor(pos.x),
-      translateY = math.floor(pos.y),
+      translateY = math.floor(pos.y) + petBounce(),
       onClick = "onPetClick",
     }),
   }))
@@ -242,21 +253,30 @@ end
 function onFrameTick(deltaMs)
   local ms = tonumber(deltaMs) or 16
   local dt = ms / 1000
-  stateT = stateT + dt
-  frameT = frameT + ms
 
-  if env == "sleep" or env == "dance" then
-    advanceAnim(ANIM[env])
-  elseif state == "idle" then
-    tickIdle(dt)
-  elseif state == "look" then
-    tickLook()
+  if petT >= 0 then
+    petT = petT + ms
+    dirty = true
+    if petT >= PET_MS then
+      petT = -1
+    end
   else
-    tickWalk(dt)
-  end
+    stateT = stateT + dt
+    frameT = frameT + ms
 
-  if blinkIdx >= 0 then
-    tickBlink(ms)
+    if env == "sleep" or env == "dance" then
+      advanceAnim(ANIM[env])
+    elseif state == "idle" then
+      tickIdle(dt)
+    elseif state == "look" then
+      tickLook()
+    else
+      tickWalk(dt)
+    end
+
+    if blinkIdx >= 0 then
+      tickBlink(ms)
+    end
   end
 
   if dirty then
@@ -271,6 +291,13 @@ end)
 
 noctalia.state.watch("env", function(value)
   applyEnv(tostring(value or "normal"))
+end)
+
+noctalia.state.watch("pets", function()
+  if env == "sleep" then return end
+  petT = 0
+  blinkIdx = -1
+  dirty = true
 end)
 
 noctalia.layer.configure("desk", { clickThrough = not CLICKABLE })

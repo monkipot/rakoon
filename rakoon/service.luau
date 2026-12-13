@@ -18,6 +18,7 @@ local saveMs = 0
 local savedMood = nil
 local inputIdle = false
 local env = "normal"
+local pets = 0
 local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after_min")) or 10) * 60
 local CPU_BUSY_PERCENT = 85
 local REACT_MUSIC = noctalia.getConfig("react_music") ~= false
@@ -116,7 +117,9 @@ end
 local function applyPet()
   idleMs = 0
   mood = math.min(MOOD_MAX, mood + PET_BOOST)
+  pets = pets + 1
   publishMood()
+  noctalia.state.set("pets", pets)
 end
 
 function onIpc(event, _payload)
