@@ -4,7 +4,8 @@ local PET = tonumber(noctalia.getConfig("size")) or 96
 local SPEED = tonumber(noctalia.getConfig("speed")) or 40
 local WANDER = noctalia.getConfig("wander") ~= false
 local CLICKABLE = noctalia.getConfig("clickable") == true
-local PET_LAYER = tostring(noctalia.getConfig("pet_layer") or "bottom")
+local PET_LAYERS = { bottom = "bottom", top = "top", overlay = "overlay" }
+local PET_LAYER = PET_LAYERS[tostring(noctalia.getConfig("pet_layer"))] or "bottom"
 local SPRITE_ROOM = (220 - PET) / 2
 
 local IDLE_FRAMES = {
