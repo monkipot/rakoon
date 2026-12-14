@@ -70,10 +70,13 @@ local function walkChance()
   return 0.5
 end
 
-local function currentFrame()
+local function petFrame()
   if petT >= 0 then
     return ANIM.look.frames[math.floor(petT / ANIM.look.ms) % #ANIM.look.frames + 1]
   end
+end
+
+local function envFrame()
   if env == "sleep" then
     return ANIM.sleep.frames[frameIdx + 1]
   end
@@ -83,10 +86,20 @@ local function currentFrame()
     end
     return danceAnim.frames[frameIdx + 1]
   end
+end
+
+local function blinkFrame()
   if blinkIdx >= 0 then
     return ANIM.blink.frames[blinkIdx + 1]
   end
+end
+
+local function stateFrame()
   return ANIM[state].frames[frameIdx + 1]
+end
+
+local function currentFrame()
+  return petFrame() or envFrame() or blinkFrame() or stateFrame()
 end
 
 local function petBounce()
