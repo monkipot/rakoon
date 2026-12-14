@@ -2,7 +2,7 @@
 
 A raccoon for your Noctalia bar. His head sits in the bar, click it and he steps onto the desktop where he wanders, grooms and sleeps when you go idle.
 
-![Rakoon](./docs/rakoon.gif)
+![Rakoon](./rakoon/assets/rakoon.gif)
 
 Plugin ID: `monkipot/rakoon` — entries: `pet` (bar widget), `desk` (desktop layer), `place` (click picker), `menu` (panel), `brain` (service).
 

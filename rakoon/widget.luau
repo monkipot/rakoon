@@ -1,6 +1,6 @@
 --!nonstrict
 
-local HEAD_FRAME = "frames/bar_idle_00.png"
+local HEAD_FRAME = "assets/frames/bar_idle_00.png"
 local BAR_SIZE_DEFAULT = 26
 local MOOD_DEFAULT = 50
 local HEAD_SIZE = tonumber(noctalia.getConfig("bar_size")) or BAR_SIZE_DEFAULT

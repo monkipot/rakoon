@@ -12,7 +12,7 @@ local SPRITE_ROOM = (BOX_SIZE - SPRITE_SIZE) / 2
 
 local function anim(name, count, ms)
   local frames = {}
-  for i = 0, count - 1 do frames[i + 1] = string.format("frames/%s_%02d.png", name, i) end
+  for i = 0, count - 1 do frames[i + 1] = string.format("assets/frames/%s_%02d.png", name, i) end
   return { frames = frames, ms = ms }
 end
 
