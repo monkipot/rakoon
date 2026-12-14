@@ -9,6 +9,7 @@ local MUSIC_BOOST_MS = 5 * 60 * 1000
 local DECAY_MS = 8 * 60 * 1000
 local SAVE_MS = 60 * 1000
 local UPDATE_MS = 5000
+local SLEEP_AFTER_MIN_DEFAULT = 10
 
 local statePath = nil
 local mood = MOOD_DEFAULT
@@ -19,7 +20,7 @@ local savedMood = nil
 local inputIdle = false
 local env = "normal"
 local pets = 0
-local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after_min")) or 10) * 60
+local SLEEP_AFTER_SECONDS = math.max(1, tonumber(noctalia.getConfig("sleep_after_min")) or SLEEP_AFTER_MIN_DEFAULT) * 60
 local CPU_BUSY_PERCENT = 85
 local BOX = 220
 local posX = 300

@@ -1,11 +1,12 @@
 --!nonstrict
 
-local SPRITE_SIZE = tonumber(noctalia.getConfig("size")) or 96
-local SPEED = tonumber(noctalia.getConfig("speed")) or 40
+local DEFAULTS = { size = 96, speed = 40, pet_layer = "bottom", mood = 50 }
+local SPRITE_SIZE = tonumber(noctalia.getConfig("size")) or DEFAULTS.size
+local SPEED = tonumber(noctalia.getConfig("speed")) or DEFAULTS.speed
 local WANDER = noctalia.getConfig("wander") ~= false
 local CLICKABLE = noctalia.getConfig("clickable") == true
 local SHELL_LAYERS = { bottom = "bottom", top = "top", overlay = "overlay" }
-local SHELL_LAYER = SHELL_LAYERS[tostring(noctalia.getConfig("pet_layer"))] or "bottom"
+local SHELL_LAYER = SHELL_LAYERS[tostring(noctalia.getConfig("pet_layer"))] or DEFAULTS.pet_layer
 local BOX_SIZE = 220
 local SPRITE_ROOM = (BOX_SIZE - SPRITE_SIZE) / 2
 
@@ -58,7 +59,7 @@ local blinkClockSec = 0
 local nextBlinkSec = 3
 local petMs = -1
 local dirty = true
-local mood = tonumber(noctalia.state.get("mood")) or 50
+local mood = tonumber(noctalia.state.get("mood")) or DEFAULTS.mood
 local env = tostring(noctalia.state.get("env") or "normal")
 local petClicks = tonumber(noctalia.state.get("petClicks")) or 0
 local danceMode = "groove"
