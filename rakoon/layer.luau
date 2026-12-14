@@ -9,91 +9,22 @@ local SHELL_LAYER = SHELL_LAYERS[tostring(noctalia.getConfig("pet_layer"))] or "
 local BOX_SIZE = 220
 local SPRITE_ROOM = (BOX_SIZE - SPRITE_SIZE) / 2
 
+local function anim(name, count, ms)
+  local frames = {}
+  for i = 0, count - 1 do frames[i + 1] = string.format("frames/%s_%02d.png", name, i) end
+  return { frames = frames, ms = ms }
+end
+
 local ANIM = {
-  idle = {
-    frames = {
-      "frames/idle_00.png",
-      "frames/idle_01.png",
-      "frames/idle_02.png",
-      "frames/idle_03.png",
-      "frames/idle_04.png",
-      "frames/idle_05.png",
-      "frames/idle_06.png",
-      "frames/idle_07.png",
-    },
-    ms = 827,
-  },
-  walk = {
-    frames = {
-      "frames/walk_00.png",
-      "frames/walk_01.png",
-      "frames/walk_02.png",
-      "frames/walk_03.png",
-      "frames/walk_04.png",
-      "frames/walk_05.png",
-    },
-    ms = 117,
-  },
-  look = {
-    frames = {
-      "frames/look_00.png",
-      "frames/look_01.png",
-    },
-    ms = 400,
-  },
-  blink = {
-    frames = {
-      "frames/blink_00.png",
-      "frames/blink_01.png",
-    },
-    ms = 150,
-  },
-  sleep = {
-    frames = {
-      "frames/sleep_00.png",
-      "frames/sleep_01.png",
-      "frames/sleep_02.png",
-      "frames/sleep_03.png",
-    },
-    ms = 1122,
-  },
-  dance = {
-    frames = {
-      "frames/dance_00.png",
-      "frames/dance_01.png",
-      "frames/dance_02.png",
-      "frames/dance_03.png",
-    },
-    ms = 224,
-  },
-  sway = {
-    frames = {
-      "frames/sway_00.png",
-      "frames/sway_01.png",
-      "frames/sway_02.png",
-      "frames/sway_03.png",
-    },
-    ms = 224,
-  },
-  groom = {
-    frames = {
-      "frames/groom_00.png",
-      "frames/groom_01.png",
-      "frames/groom_02.png",
-      "frames/groom_03.png",
-      "frames/groom_04.png",
-    },
-    ms = 179,
-  },
-  stretch = {
-    frames = {
-      "frames/stretch_00.png",
-      "frames/stretch_01.png",
-      "frames/stretch_02.png",
-      "frames/stretch_03.png",
-    },
-    ms = 523,
-  },
+  idle = anim("idle", 8, 827),
+  walk = anim("walk", 6, 117),
+  look = anim("look", 2, 400),
+  blink = anim("blink", 2, 150),
+  sleep = anim("sleep", 4, 1122),
+  dance = anim("dance", 4, 224),
+  sway = anim("sway", 4, 224),
+  groom = anim("groom", 5, 179),
+  stretch = anim("stretch", 4, 523),
 }
 
 local DANCE_SLOW = { frames = ANIM.dance.frames, ms = 450 }
