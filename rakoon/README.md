@@ -4,11 +4,11 @@ A raccoon for your Noctalia bar. His head sits in the bar, click it and he steps
 
 ![Rakoon](../docs/rakoon.gif)
 
-Plugin ID: `dev/rakoon` — entries: `pet` (bar widget), `desk` (desktop layer), `place` (click picker), `menu` (panel), `brain` (service).
+Plugin ID: `monkipot/rakoon` — entries: `pet` (bar widget), `desk` (desktop layer), `place` (click picker), `menu` (panel), `brain` (service).
 
 ## Usage
 
-Settings → Bar → Add Widget → "Rakoon". Click the head to detach it to the desktop; right-click it there for the menu — recall/detach, "Place him", plugin settings (`noctalia msg panel-toggle dev/rakoon:menu`).
+Settings → Bar → Add Widget → "Rakoon". Click the head to detach it to the desktop; right-click it there for the menu — recall/detach, "Place him", plugin settings (`noctalia msg panel-toggle monkipot/rakoon:menu`).
 
 "Place him" opens a full-screen click grid and moves its home to where you click.
 
@@ -30,7 +30,7 @@ By default desktop clicks pass through it. Enabling `clickable` lets you pet him
 ## IPC
 
 ```sh
-noctalia msg plugin dev/rakoon:brain all detach   # step out onto the desktop
-noctalia msg plugin dev/rakoon:brain all recall   # back into the bar
-noctalia msg plugin dev/rakoon:brain all pet      # +6 mood
+noctalia msg plugin monkipot/rakoon:brain all detach   # step out onto the desktop
+noctalia msg plugin monkipot/rakoon:brain all recall   # back into the bar
+noctalia msg plugin monkipot/rakoon:brain all pet      # +6 mood
 ```

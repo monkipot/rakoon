@@ -25,7 +25,7 @@ function onClick()
 end
 
 function onRightClick()
-  noctalia.togglePanel("dev/rakoon:menu")
+  noctalia.togglePanel("monkipot/rakoon:menu")
 end
 
 noctalia.state.watch("mood", publishTooltip)
