@@ -114,11 +114,16 @@ function onPetClick()
   noctalia.state.set("petClicks", petClicks)
 end
 
-local function setState(next)
-  state = next
+local function resetFrames()
   stateT = 0
   frameIdx = 0
   frameT = 0
+  dirty = true
+end
+
+local function setState(next)
+  state = next
+  resetFrames()
   blinkIdx = -1
   if next == "idle" then
     duration = rand(2, 5) * idleFactor()
@@ -131,7 +136,6 @@ local function setState(next)
     walkDist = 0
     walkTarget = rand(60, 240)
   end
-  dirty = true
 end
 
 local function pickDanceMode()
@@ -157,10 +161,7 @@ local function pickDanceMode()
     danceAnim = ANIM.idle
     duration = rand(2, 4)
   end
-  stateT = 0
-  frameIdx = 0
-  frameT = 0
-  dirty = true
+  resetFrames()
 end
 
 local function bounce(axis)
@@ -177,9 +178,6 @@ local function applyEnv(nextEnv)
   if nextEnv == env then return end
   env = nextEnv
   blinkIdx = -1
-  frameIdx = 0
-  frameT = 0
-  dirty = true
   if env == "normal" then
     setState("idle")
   elseif env == "agitated" then
