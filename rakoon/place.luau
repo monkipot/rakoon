@@ -11,22 +11,24 @@ local function screenBounds()
   return w, h
 end
 
+local function makeCell(x, y)
+  return ui.button({
+    width = BOX,
+    height = BOX,
+    variant = "ghost",
+    onClick = function()
+      noctalia.state.set("place_pos", { x = x, y = y })
+    end,
+  })
+end
+
 local function buildGrid()
   local w, h = screenBounds()
   local rowsUi = {}
   for r = 0, math.max(1, math.ceil(h / BOX)) - 1 do
     local cells = {}
     for c = 0, math.max(1, math.ceil(w / BOX)) - 1 do
-      local x = c * BOX
-      local y = r * BOX
-      cells[#cells + 1] = ui.button({
-        width = BOX,
-        height = BOX,
-        variant = "ghost",
-        onClick = function()
-          noctalia.state.set("place_pos", { x = x, y = y })
-        end,
-      })
+      cells[#cells + 1] = makeCell(c * BOX, r * BOX)
     end
     rowsUi[#rowsUi + 1] = ui.row({ gap = 0 }, cells)
   end

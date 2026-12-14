@@ -78,7 +78,7 @@ id = "desk"
 entry = "layer.luau"
 layer = "bottom"
 anchors = ["top", "left"]
-margins = { top = 300, left = 300 }
+margins = { top = 0, left = 0 }
 width = 220
 height = 220
 output = "focused"
