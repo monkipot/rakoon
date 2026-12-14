@@ -4,7 +4,12 @@ A raccoon for your Noctalia bar. His head sits in the bar, click it and he steps
 
 ![Rakoon](./rakoon/assets/rakoon.gif)
 
-Plugin ID: `monkipot/rakoon` — entries: `pet` (bar widget), `desk` (desktop layer), `place` (click picker), `menu` (panel), `brain` (service).
+## Plugin
+
+| Field | Value |
+| --- | --- |
+| ID | `monkipot/rakoon` |
+| Entries | Bar widget: `pet`; desktop layer: `desk`; click picker: `place`; panel: `menu`; service: `brain` |
 
 ## Usage
 
@@ -34,3 +39,10 @@ noctalia msg plugin monkipot/rakoon:brain all detach   # step out onto the deskt
 noctalia msg plugin monkipot/rakoon:brain all recall   # back into the bar
 noctalia msg plugin monkipot/rakoon:brain all pet      # +6 mood
 ```
+
+## Notes
+
+- Persists mood and desktop position to `state.json` in the plugin data directory. No network access, no spawned processes, no external commands.
+- The desktop surface is created on the focused output. If the raccoon's monitor changes, recall and detach him again to move the surface.
+- By default desktop clicks pass through the surface (`clickable = false`); enabling `clickable` adds an invisible rectangle around him that swallows clicks.
+- Requires Noctalia 5.5 or newer (`plugin_api` 52).
